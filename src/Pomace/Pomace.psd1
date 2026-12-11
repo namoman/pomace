@@ -1,4 +1,4 @@
-@{
+﻿@{
     RootModule        = 'Pomace.psm1'
     ModuleVersion     = '0.1.0'
     GUID              = '3f7c1a52-9b1e-4f0d-8c2a-6d5b7e9a1c34'

@@ -277,7 +277,7 @@ POMACE는 항상 공백 없이 쓴다. 기존 소비자가 `-like '*INFO*'` 로 
 | `Volatile/TASKS` | 작업별 파일만 | + `_schtasks_raw.command` | 로캘 파싱 실패 대비 |
 | 설치 SW | `Win32_Product` | Uninstall 레지스트리 | 부작용 제거 |
 | `NonVolatile` 범위 | 모든 드라이브 RAW 스캔 | 카탈로그가 지정한 경로만 | 예측 가능성·속도 |
-| 프로세스 핸들 | `PROC_HANDLE_LIST` | 미구현 | 관리 API 부재 |
+| 프로세스 핸들 | `PROC_HANDLE_LIST` | 미구현 | 관리 API 부재 (P/Invoke 로 구현 가능) |
 
 `NonVolatile` 의 마지막 항목은 **가장 큰 차이**다. CIDER는 TSK로 볼륨을 직접 스캔해
 카테고리에 맞는 **모든** 파일을 잘라내는 반면, POMACE는 카탈로그의 경로 템플릿만 본다.

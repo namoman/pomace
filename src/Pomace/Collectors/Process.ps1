@@ -9,8 +9,10 @@
     where that is impossible the process is still recorded with an empty module list and
     an explicit reason, so the gap is auditable.
 
-    Handle enumeration (CIDER's PROC_HANDLE_LIST) is intentionally not implemented here:
-    Windows exposes no supported managed API for it. Use handle.exe or System Informer.
+    Handle enumeration (CIDER's PROC_HANDLE_LIST) is not implemented; use handle.exe or
+    System Informer until it is. There is no managed API for the handle table, but P/Invoke
+    on NtQuerySystemInformation reaches it, so this is missing work rather than a platform
+    limitation.
 #>
 
 Set-StrictMode -Off

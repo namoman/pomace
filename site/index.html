@@ -46,14 +46,18 @@
           <span class="terminal-title">powershell</span>
           <button class="copy-btn" type="button" onclick="copySnippet(this)">Copy</button>
         </div>
-        <pre><code><span class="c"># 1. 카탈로그 검증</span>
-.\src\pomace.ps1 -Action validate
+        <pre><code><span class="c"># 1. 저장소 클론 (또는 Releases에서 ZIP 다운로드 후 압축 해제)</span>
+git clone https://github.com/namoman/pomace.git
+cd pomace
 
-<span class="c"># 2. 트리아지 수집 및 압축 (관리자 권한 권장)</span>
-.\src\pomace.ps1 -Action collect -Profile triage -Output D:\ir -Compress
+<span class="c"># 2. 카탈로그 자체 점검 (최초 1회)</span>
+powershell -ExecutionPolicy Bypass -File .\src\pomace.ps1 -Action validate
 
-<span class="c"># 3. 수집물 무결성 검증</span>
-.\src\pomace.ps1 -Action verify -Input D:\ir\WORKSTATION01_260101_120000</code></pre>
+<span class="c"># 3. 트리아지 수집 및 압축 (관리자 권한 권장)</span>
+powershell -ExecutionPolicy Bypass -File .\src\pomace.ps1 -Action collect -Profile triage -Output D:\ir -Compress
+
+<span class="c"># 4. 수집물 무결성 검증</span>
+powershell -ExecutionPolicy Bypass -File .\src\pomace.ps1 -Action verify -Input D:\ir\WORKSTATION01_260101_120000</code></pre>
       </div>
     </section>
 

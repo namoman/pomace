@@ -160,7 +160,7 @@ POMACE 등가물:
 | 출력 인코딩 | 엄격 `euc_kr` 디코딩 | 바이트 캡처 후 다단계 판별 | 실제로 2개 명령이 이 때문에 유실됨 |
 | 해시 | MD5 | SHA-256 기본 | 충돌 저항성 (`-HashAlgorithm MD5` 로 호환) |
 | 예약작업 | 작업별 파일만 | + 원본 raw | 로캘 파싱 실패 대비 |
-| 프로세스 핸들 | `PROC_HANDLE_LIST` | 미구현 | 지원되는 관리 API 없음 |
+| 프로세스 핸들 | `PROC_HANDLE_LIST` | 미구현 | 관리 API 는 없으나 P/Invoke 로 구현 가능 — 미착수 |
 
 **볼륨 스캔 범위 차이는 커버리지 차이로 직결된다.** 상용 도구가 "카테고리에 해당하는 모든 파일"을
 찾는 반면 POMACE는 "카탈로그에 적힌 위치"만 본다. 실무에서 문제가 되면 해당 경로를
@@ -172,7 +172,7 @@ POMACE 등가물:
 
 | 항목 | 상태 | 대안 |
 |---|---|---|
-| 프로세스 핸들 열거 | 미구현 | `handle.exe`(Sysinternals), System Informer |
+| 프로세스 핸들 열거 | 미구현 — P/Invoke 로 구현 가능 | `handle.exe`(Sysinternals), System Informer |
 | `$UsnJrnl:$J` | 미구현 | `fsutil usn readjournal`, Velociraptor |
 | 메모리 덤프 | 범위 밖 | WinPmem, `avml` (Linux) |
 | `$Secure`, `$Extend` 하위 | 미구현 | TSK `fls`/`icat` |

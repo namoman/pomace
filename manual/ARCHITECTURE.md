@@ -332,4 +332,6 @@ Zip64 / UTF-8 엔트리 이름(한글 경로)은 `ZipArchive` 가 처리한다.
   소규모 실제 수집을 권장.
 - **`include` 필터는 열거 후 적용된다.** `Chrome\User Data` 하위 전체를 열거한 뒤 거르므로
   프로필이 큰 경우 느리다.
-- **핸들 열거 미구현.** 지원되는 관리 API 가 없다.
+- **핸들 열거 미구현.** 관리(.NET) API 는 없지만 `NtQuerySystemInformation(SystemExtendedHandleInformation)`
+  P/Invoke 로 구현 가능하다. 즉 **불가능이 아니라 미착수**다. 그때까지는 `handle.exe`(Sysinternals)
+  또는 System Informer 로 대체한다.
