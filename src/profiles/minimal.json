@@ -1,0 +1,18 @@
+{
+  "description": "Small, fast subset used for smoke tests and bandwidth-constrained collection. Roughly tens of megabytes on a typical workstation.",
+  "select": {
+    "ids": [
+      "cmd.systeminfo",
+      "cmd.tasklist",
+      "cmd.netstat-ano",
+      "cmd.sc-query",
+      "etc-hosts",
+      "powershell.history",
+      "autoruns.runkeys",
+      "tasks.schtasks",
+      "prefetch",
+      "lnk",
+      "setupapi"
+    ]
+  }
+}

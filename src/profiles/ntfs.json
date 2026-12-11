@@ -1,0 +1,4 @@
+{
+  "description": "Raw NTFS metadata only ($MFT, $LogFile). Requires an elevated context and direct volume read access.",
+  "select": { "collections": ["ntfs"] }
+}

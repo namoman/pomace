@@ -1,0 +1,53 @@
+POMACE
+Copyright 2026 POMACE contributors
+
+This product includes software developed at the POMACE project
+(https://github.com/namoman/pomace).
+
+--------------------------------------------------------------------------------
+Third-party components
+--------------------------------------------------------------------------------
+
+POMACE original source code is released under the Apache License, Version 2.0.
+
+Bundled third-party component:
+
+  7-Zip (bin/7z.exe, bin/7z.dll)  GNU LGPL            Igor Pavlov
+  https://www.7-zip.org/
+  License text: bin/licenses/7-Zip-License.txt
+  Source code is available from the official 7-Zip website above.
+
+Optional external tools are NOT bundled; they are invoked at run time by the
+operator and remain under their own licenses:
+
+  HollowsHunter / PE-sieve      BSD-2-Clause / MIT   hasherezade
+  https://github.com/hasherezade/hollows_hunter
+
+  Sysinternals autorunsc.exe    Proprietary freeware  Microsoft Corporation
+  https://learn.microsoft.com/sysinternals/downloads/autoruns
+
+Operators are responsible for checking that the license of each optional tool
+permits their intended use, including redistribution and use inside a closed
+network. Sysinternals binaries in particular are free to use but are not open
+source and must not be redistributed.
+
+Acquisition policy: Only 7-Zip (bin/7z.exe, bin/7z.dll, with its LGPL notice in
+bin/licenses/7-Zip-License.txt) is bundled in this repository and release archive.
+HollowsHunter (BSD-2-Clause) is fetched on demand via tools/Get-PomaceDependencies.ps1
+-Download from its official GitHub release page. autorunsc64.exe must be obtained
+by the operator directly from Microsoft Sysinternals.
+
+--------------------------------------------------------------------------------
+Reference implementations consulted (no code copied)
+--------------------------------------------------------------------------------
+
+The artifact catalog was designed from observed output of a commercial collector
+and from publicly documented forensic practice. The open-source projects below
+informed the design but no source code from them is included:
+
+  Velociraptor (Apache-2.0), DFIR ORC (GPL-3.0), CyLR (MIT),
+  The Sleuth Kit / Autopsy (Apache-2.0 / CPL), plaso (Apache-2.0),
+  RegRipper, Hayabusa (GPL-3.0), Chainsaw (GPL-3.0), Hindsight (Apache-2.0)
+
+The NTFS structures parsed by src/Pomace/Core/Ntfs.ps1 follow the publicly
+documented on-disk format; the implementation is original.

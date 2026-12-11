@@ -1,0 +1,4 @@
+{
+  "description": "Live response only: commands, process state, WMI, autoruns, scheduled tasks and the memory scan. No bulk file copying, so this finishes in minutes and is safe to run on a production host.",
+  "select": { "volatile": true }
+}

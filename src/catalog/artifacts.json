@@ -1,0 +1,1145 @@
+{
+  "schemaVersion": "1.0",
+  "catalogVersion": "1.0.0",
+  "name": "POMACE artifact catalog",
+  "reference": {
+    "product": "CIDER Collector V2 (ALL) 24H2",
+    "note": "Artifact ids, CIDER names and output layouts were derived from observed CIDER Collector output and its cider_log.json JSONL manifest."
+  },
+  "conventions": {
+    "volumeSystem": "The volume that hosts %SystemRoot% (normally C:).",
+    "volumeAll": "Every mounted fixed NTFS volume, ascending by drive letter.",
+    "outputRoot": "NonVolatile/<DRIVE LETTER>/<CATEGORY>/<original-relative-path>",
+    "timestampFormat": "ISO-8601 local time without offset, second precision (CIDER compatible)."
+  },
+  "artifacts": [
+    {
+      "id": "ntfs.mft",
+      "name": "NTFS $MFT",
+      "category": "NTFS",
+      "collection": "ntfs",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "ntfs"],
+      "description": "Master File Table read through a raw volume handle and parsed via record 0 runlist.",
+      "cider": { "inCider": true, "artifact": "$MFT", "parity": "exact" },
+      "oss": ["DFIR ORC", "Velociraptor Windows.NTFS.MFT", "RawCopy", "MFTECmd (parse)"],
+      "ntfs": { "record": 0, "fileName": "$MFT", "volume": "all" }
+    },
+    {
+      "id": "ntfs.logfile",
+      "name": "NTFS $LogFile",
+      "category": "NTFS",
+      "collection": "ntfs",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "ntfs"],
+      "description": "NTFS transaction log read through a raw volume handle.",
+      "cider": { "inCider": true, "artifact": "$LogFile", "parity": "exact" },
+      "oss": ["DFIR ORC", "Velociraptor Windows.NTFS.UsnJrnl", "NTFSLogTracker"],
+      "ntfs": { "record": 2, "fileName": "$LogFile", "volume": "all" }
+    },
+    {
+      "id": "registry.system-hives",
+      "name": "Windows registry hives",
+      "category": "REGISTRY",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "registry"],
+      "description": "HKLM hives plus their transaction logs, captured with FILE_SHARE_READ|WRITE|DELETE so they can be read live.",
+      "cider": { "inCider": true, "artifact": "REGISTRY", "parity": "exact" },
+      "oss": ["reg save", "DFIR ORC", "Velociraptor Windows.Registry.Hives", "RegRipper (parse)"],
+      "file": {
+        "volume": "system",
+        "paths": [
+          "Windows\\System32\\config\\SYSTEM",
+          "Windows\\System32\\config\\SYSTEM.LOG1",
+          "Windows\\System32\\config\\SYSTEM.LOG2",
+          "Windows\\System32\\config\\SOFTWARE",
+          "Windows\\System32\\config\\SOFTWARE.LOG1",
+          "Windows\\System32\\config\\SOFTWARE.LOG2",
+          "Windows\\System32\\config\\SAM",
+          "Windows\\System32\\config\\SAM.LOG1",
+          "Windows\\System32\\config\\SAM.LOG2",
+          "Windows\\System32\\config\\SECURITY",
+          "Windows\\System32\\config\\SECURITY.LOG1",
+          "Windows\\System32\\config\\SECURITY.LOG2",
+          "Windows\\System32\\config\\DEFAULT",
+          "Windows\\System32\\config\\DEFAULT.LOG1",
+          "Windows\\System32\\config\\DEFAULT.LOG2",
+          "Windows\\System32\\config\\COMPONENTS",
+          "Windows\\System32\\config\\COMPONENTS.LOG1",
+          "Windows\\System32\\config\\COMPONENTS.LOG2",
+          "Windows\\System32\\config\\BBI",
+          "Windows\\System32\\config\\DRIVERS",
+          "Windows\\System32\\config\\ELAM",
+          "Windows\\System32\\config\\userdiff",
+          "Windows\\System32\\config\\RegBack\\*"
+        ],
+        "recurse": false
+      }
+    },
+    {
+      "id": "registry.user-hives",
+      "name": "User registry hives",
+      "category": "REGISTRY",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "registry"],
+      "description": "NTUSER.DAT and UsrClass.dat for every profile, with .LOG1/.LOG2 companions.",
+      "cider": { "inCider": true, "artifact": "REGISTRY", "parity": "exact" },
+      "oss": ["KAPE Triage", "Velociraptor Windows.Registry.NTUser", "RECmd (parse)"],
+      "file": {
+        "volume": "system",
+        "paths": [
+          "Users\\*\\NTUSER.DAT",
+          "Users\\*\\NTUSER.DAT.LOG1",
+          "Users\\*\\NTUSER.DAT.LOG2",
+          "Users\\*\\ntuser.ini",
+          "Users\\*\\AppData\\Local\\Microsoft\\Windows\\UsrClass.dat",
+          "Users\\*\\AppData\\Local\\Microsoft\\Windows\\UsrClass.dat.LOG1",
+          "Users\\*\\AppData\\Local\\Microsoft\\Windows\\UsrClass.dat.LOG2"
+        ],
+        "recurse": false
+      }
+    },
+    {
+      "id": "winevt.logs",
+      "name": "Windows event logs",
+      "category": "WINEVT",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "events"],
+      "description": "Every channel under winevt\\Logs, including archived and rolled .evtx files.",
+      "cider": { "inCider": true, "artifact": "WINEVT", "parity": "exact" },
+      "oss": ["wevtutil epl", "DFIR ORC", "EvtxECmd", "Hayabusa", "Chainsaw"],
+      "file": {
+        "volume": "system",
+        "paths": ["Windows\\System32\\winevt\\Logs\\*"],
+        "recurse": true
+      }
+    },
+    {
+      "id": "prefetch",
+      "name": "Prefetch",
+      "category": "PREFETCH",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "execution"],
+      "description": "Prefetch traces (*.pf), including MAM-compressed Windows 10/11 files.",
+      "cider": { "inCider": true, "artifact": "PREFETCH", "parity": "exact" },
+      "oss": ["PECmd (parse)", "KAPE Target", "Velociraptor Windows.Prefetch"],
+      "file": {
+        "volume": "system",
+        "paths": ["Windows\\Prefetch\\*"],
+        "recurse": false
+      }
+    },
+    {
+      "id": "srum",
+      "name": "SRUM",
+      "category": "SRUM",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage"],
+      "description": "System Resource Usage Monitor database and its ESE logs.",
+      "cider": { "inCider": true, "artifact": "SRUM", "parity": "exact" },
+      "oss": ["SrumECmd (parse)", "KAPE Target", "Velociraptor Windows.System.Srum"],
+      "file": {
+        "volume": "system",
+        "paths": ["Windows\\System32\\sru\\*"],
+        "recurse": false
+      }
+    },
+    {
+      "id": "amcache",
+      "name": "Amcache and compatibility databases",
+      "category": "AMCACHE",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "execution"],
+      "description": "Amcache.hve plus the application-compatibility SDB/DLL set.",
+      "cider": { "inCider": true, "artifact": "AMCACHE", "parity": "exact" },
+      "oss": ["AmcacheParser (parse)", "KAPE Target"],
+      "file": {
+        "volume": "system",
+        "paths": [
+          "Windows\\appcompat\\Programs\\*",
+          "Windows\\apppatch\\*"
+        ],
+        "recurse": true
+      }
+    },
+    {
+      "id": "setupapi",
+      "name": "SetupAPI device logs",
+      "category": "SETUPAPI",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "usb"],
+      "description": "Device installation logs; the primary source for USB device first/last connect times.",
+      "cider": { "inCider": true, "artifact": "SETUPAPI", "parity": "exact" },
+      "oss": ["plain copy", "USBDeviceForensics"],
+      "file": {
+        "volume": "system",
+        "paths": ["Windows\\INF\\setupapi*.log"],
+        "recurse": false
+      }
+    },
+    {
+      "id": "bits",
+      "name": "BITS transfer database",
+      "category": "BITS",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "triage"],
+      "description": "Background Intelligent Transfer Service ESE database and logs.",
+      "cider": { "inCider": true, "artifact": "BITS", "parity": "exact" },
+      "oss": ["bitsadmin /list /allusers", "LogParser"],
+      "file": {
+        "volume": "system",
+        "paths": ["ProgramData\\Microsoft\\Network\\Downloader\\*"],
+        "recurse": false
+      }
+    },
+    {
+      "id": "etl",
+      "name": "ETW / WDI trace logs",
+      "category": "ETL",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "triage", "performance"],
+      "description": "Boot/shutdown/sleep study traces under WDI. Interpretation is limited (see docs).",
+      "cider": { "inCider": true, "artifact": "ETL", "parity": "exact" },
+      "oss": ["Windows Performance Analyzer (free, non-OSS)", "xperf"],
+      "file": {
+        "volume": "system",
+        "paths": ["Windows\\System32\\WDI\\*"],
+        "recurse": true,
+        "maxBytes": 268435456
+      }
+    },
+    {
+      "id": "thumbnail-cache",
+      "name": "Thumbnail and icon caches",
+      "category": "THUMBNAIL",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "triage"],
+      "description": "Explorer thumbcache/iconcache databases for every profile.",
+      "cider": { "inCider": true, "artifact": "THUMBNAIL", "parity": "exact" },
+      "oss": ["ThumbCacheViewer (free)", "plaso thumbcache parser"],
+      "file": {
+        "volume": "system",
+        "paths": ["Users\\*\\AppData\\Local\\Microsoft\\Windows\\Explorer\\*.db"],
+        "recurse": false
+      }
+    },
+    {
+      "id": "lnk",
+      "name": "Shortcut files",
+      "category": "LNK",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "execution"],
+      "description": "Start-menu and desktop shortcuts for all users.",
+      "cider": { "inCider": true, "artifact": "LNK", "parity": "exact" },
+      "oss": ["LECmd (parse)", "KAPE Target"],
+      "file": {
+        "volume": "system",
+        "paths": [
+          "Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\*.lnk",
+          "Users\\*\\Desktop\\*.lnk",
+          "ProgramData\\Microsoft\\Windows\\Start Menu\\*.lnk"
+        ],
+        "recurse": true
+      }
+    },
+    {
+      "id": "mru",
+      "name": "Recent files (MRU)",
+      "category": "MRU",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "execution"],
+      "description": "Per-user Recent folder shortcuts.",
+      "cider": { "inCider": true, "artifact": "MRU", "parity": "exact" },
+      "oss": ["LECmd", "RECmd", "plaso"],
+      "file": {
+        "volume": "system",
+        "paths": ["Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Recent\\*.lnk"],
+        "recurse": false
+      }
+    },
+    {
+      "id": "jumplist",
+      "name": "Jump lists",
+      "category": "JUMPLIST",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "execution"],
+      "description": "Automatic and custom destination lists for every profile.",
+      "cider": { "inCider": true, "artifact": "JUMPLIST", "parity": "exact" },
+      "oss": ["JLECmd (parse)", "KAPE Target"],
+      "file": {
+        "volume": "system",
+        "paths": [
+          "Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Recent\\AutomaticDestinations\\*",
+          "Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Recent\\CustomDestinations\\*"
+        ],
+        "recurse": false
+      }
+    },
+    {
+      "id": "browser.chromium",
+      "name": "Chromium browser profiles (Chrome / Edge / Brave)",
+      "category": "BROWSER",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "browser"],
+      "description": "History, logins, bookmarks, cookies and the WebCache ESE database for Chromium-based browsers.",
+      "cider": { "inCider": true, "artifact": "BROWSER", "parity": "exact" },
+      "oss": ["Hindsight (parse)", "KAPE Target", "Velociraptor Windows.Applications.Chrome.*"],
+      "file": {
+        "volume": "system",
+        "paths": [
+          "Users\\*\\AppData\\Local\\Google\\Chrome\\User Data\\*",
+          "Users\\*\\AppData\\Local\\Microsoft\\Edge\\User Data\\*",
+          "Users\\*\\AppData\\Local\\BraveSoftware\\Brave-Browser\\User Data\\*",
+          "Users\\*\\AppData\\Local\\Microsoft\\Windows\\WebCache\\WebCacheV01.dat"
+        ],
+        "recurse": true,
+        "maxBytes": 268435456,
+        "include": [
+          "History",
+          "History-journal",
+          "Bookmarks",
+          "Preferences",
+          "Secure Preferences",
+          "Web Data",
+          "Cookies",
+          "Network\\Cookies",
+          "Login Data",
+          "Login Data For Account",
+          "Top Sites",
+          "Shortcuts",
+          "Visited Links",
+          "Last Session",
+          "Current Session",
+          "Extensions\\*\\manifest.json",
+          "Local State"
+        ]
+      }
+    },
+    {
+      "id": "browser.firefox",
+      "name": "Firefox profiles",
+      "category": "BROWSER",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "triage", "browser"],
+      "description": "Places, cookies and logins for Firefox profiles.",
+      "cider": { "inCider": true, "artifact": "BROWSER", "parity": "extension" },
+      "oss": ["Hindsight", "KAPE Target"],
+      "file": {
+        "volume": "system",
+        "paths": ["Users\\*\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles\\*"],
+        "recurse": false,
+        "include": ["places.sqlite", "cookies.sqlite", "logins.json", "key4.db", "prefs.js", "*sessionstore*"]
+      }
+    },
+    {
+      "id": "powershell.history",
+      "name": "PowerShell console history and profiles",
+      "category": "POWERSHELL",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "execution"],
+      "description": "PSReadLine ConsoleHost_history.txt plus PowerShell startup data for every profile.",
+      "cider": { "inCider": true, "artifact": "POWERSHELL", "parity": "exact" },
+      "oss": ["plain copy", "plaso"],
+      "file": {
+        "volume": "system",
+        "paths": [
+          "Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\*",
+          "Users\\*\\AppData\\Local\\Microsoft\\Windows\\PowerShell\\*"
+        ],
+        "recurse": true
+      }
+    },
+    {
+      "id": "notifications",
+      "name": "Windows notification database",
+      "category": "NOTIFICATIONS",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "triage"],
+      "description": "wpndatabase.db and its WAL/SHM companions.",
+      "cider": { "inCider": true, "artifact": "NOTIFICATIONS", "parity": "exact" },
+      "oss": ["no mature open parser (see docs)"],
+      "file": {
+        "volume": "system",
+        "paths": ["Users\\*\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db*"],
+        "recurse": false
+      }
+    },
+    {
+      "id": "timeline",
+      "name": "Connected Devices Platform (timeline) data",
+      "category": "TIMELINE",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "triage"],
+      "description": "ConnectedDevicesPlatform per-user state.",
+      "cider": { "inCider": true, "artifact": "TIMELINE", "parity": "exact" },
+      "oss": ["strings / SQLite browsers (mostly undocumented)"],
+      "file": {
+        "volume": "system",
+        "paths": ["Users\\*\\AppData\\Local\\ConnectedDevicesPlatform\\*"],
+        "recurse": false
+      }
+    },
+    {
+      "id": "startup-info",
+      "name": "Startup performance traces",
+      "category": "STARTUP",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "triage"],
+      "description": "WDI StartupInfo XML per user SID.",
+      "cider": { "inCider": true, "artifact": "STARTUP", "parity": "exact" },
+      "oss": ["plain copy"],
+      "file": {
+        "volume": "system",
+        "paths": ["Windows\\System32\\WDI\\LogFiles\\StartupInfo\\*"],
+        "recurse": false
+      }
+    },
+    {
+      "id": "wer",
+      "name": "Windows Error Reporting queue",
+      "category": "WER",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "triage"],
+      "description": "ReportQueue and ReportArchive entries.",
+      "cider": { "inCider": true, "artifact": "WER", "parity": "exact" },
+      "oss": ["plain copy"],
+      "file": {
+        "volume": "system",
+        "paths": [
+          "ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\*",
+          "ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\*"
+        ],
+        "recurse": false
+      }
+    },
+    {
+      "id": "scheduled-task-files",
+      "name": "Scheduled task definitions (XML files)",
+      "category": "TASKS",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "persistence"],
+      "description": "Raw task XML under System32\\Tasks, which also uncovers tasks that schtasks cannot enumerate.",
+      "cider": { "inCider": true, "artifact": "TASKS (XML)", "parity": "exact" },
+      "oss": ["plain copy", "Velociraptor Windows.System.TaskScheduler"],
+      "file": {
+        "volume": "system",
+        "paths": ["Windows\\System32\\Tasks\\*"],
+        "recurse": true
+      }
+    },
+    {
+      "id": "wmirepository",
+      "name": "WMI repository",
+      "category": "WMI",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "triage", "persistence"],
+      "description": "OBJECTS.DATA, INDEX.BTR and mapping files. Live copy may be inconsistent; VSS mode is preferred.",
+      "cider": { "inCider": true, "artifact": "WMI", "parity": "exact" },
+      "oss": ["strings", "WMIParser-like community scripts"],
+      "file": {
+        "volume": "system",
+        "paths": ["Windows\\System32\\wbem\\Repository\\*"],
+        "recurse": false
+      }
+    },
+    {
+      "id": "etc-hosts",
+      "name": "Network configuration files",
+      "category": "ETC",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage"],
+      "description": "hosts, services, protocol, networks and lmhosts.sam.",
+      "cider": { "inCider": true, "artifact": "ETC", "parity": "exact" },
+      "oss": ["plain copy"],
+      "file": {
+        "volume": "system",
+        "paths": ["Windows\\System32\\drivers\\etc\\*"],
+        "recurse": false
+      }
+    },
+    {
+      "id": "antivirus",
+      "name": "Anti-malware databases and logs",
+      "category": "ANTIVIRUS",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "triage", "security"],
+      "description": "Microsoft Defender Support logs plus known AhnLab V3 installation paths. Vendor databases are opaque formats.",
+      "cider": { "inCider": true, "artifact": "ANTIVIRUS", "parity": "exact" },
+      "oss": ["MpCmdRun -GetFiles", "Get-MpThreatDetection", "wevtutil (Defender operational log)"],
+      "file": {
+        "volume": "system",
+        "paths": [
+          "ProgramData\\Microsoft\\Windows Defender\\Support\\*",
+          "ProgramData\\Microsoft\\Windows Defender\\Scans\\*",
+          "Program Files\\AhnLab\\*",
+          "Program Files (x86)\\AhnLab\\*"
+        ],
+        "recurse": true,
+        "maxBytes": 268435456
+      }
+    },
+    {
+      "id": "recyclebin",
+      "name": "Recycle Bin",
+      "category": "RECYCLEBIN",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "filesystem"],
+      "description": "$I metadata and $R content files for every SID on every data volume.",
+      "cider": { "inCider": true, "artifact": "RECYCLEBIN", "parity": "exact" },
+      "oss": ["RBCmd (parse)", "KAPE Target"],
+      "file": {
+        "volume": "all",
+        "paths": ["$RECYCLE.BIN\\*"],
+        "recurse": true,
+        "maxBytes": 134217728
+      }
+    },
+    {
+      "id": "panther-setup",
+      "name": "Windows setup and upgrade logs (POMACE extra)",
+      "category": "PANTHER",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["pomace", "triage", "timeline"],
+      "description": "Install/upgrade/unattend history. Not collected by CIDER; high value for build and deployment questions.",
+      "cider": { "inCider": false, "artifact": null, "parity": "pomace-only" },
+      "oss": ["plain copy", "plaso"],
+      "file": {
+        "volume": "system",
+        "paths": ["Windows\\Panther\\*"],
+        "recurse": false,
+        "maxBytes": 134217728
+      }
+    },
+    {
+      "id": "rdp-artifacts",
+      "name": "RDP and terminal services traces",
+      "category": "RDP",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["pomace", "triage", "lateral"],
+      "description": "Client and server RDP caches, default.rdp and bitmap cache directories.",
+      "cider": { "inCider": true, "artifact": "RDP", "parity": "extension" },
+      "oss": ["RDPCacheStitcher (bitmap cache)", "plain copy"],
+      "file": {
+        "volume": "system",
+        "paths": [
+          "Users\\*\\AppData\\Local\\Microsoft\\Terminal Server Client\\*",
+          "Users\\*\\Documents\\Default.rdp",
+          "ProgramData\\Microsoft\\Windows\\RDP*",
+          "Windows\\System32\\config\\DefaultProfile"
+        ],
+        "recurse": true,
+        "maxBytes": 67108864
+      }
+    },
+    {
+      "id": "usb-forensics",
+      "name": "USB storage device traces (POMACE extra)",
+      "category": "USB",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["pomace", "triage", "usb"],
+      "description": "SetupAPI device logs and PowerShell/Windows event logs covering USB mass storage.",
+      "cider": { "inCider": false, "artifact": null, "parity": "pomace-only" },
+      "oss": ["USBDeviceForensics", "Velociraptor Windows.Detection.USB"],
+      "file": {
+        "volume": "system",
+        "paths": [
+          "Windows\\INF\\setupapi.dev*.log",
+          "Windows\\System32\\LogFiles\\WMI\\RtBackup\\*"
+        ],
+        "recurse": false,
+        "maxBytes": 134217728
+      }
+    },
+    {
+      "id": "logfiles",
+      "name": "Legacy service and setup logs (POMACE extra)",
+      "category": "LOGFILES",
+      "collection": "file",
+      "volatile": false,
+      "default": true,
+      "tags": ["pomace", "triage"],
+      "description": "CBS, DISM, MSI and servicing logs under System32\\LogFiles.",
+      "cider": { "inCider": false, "artifact": null, "parity": "pomace-only" },
+      "oss": ["plain copy", "plaso"],
+      "file": {
+        "volume": "system",
+        "paths": ["Windows\\System32\\LogFiles\\*"],
+        "recurse": true,
+        "maxBytes": 134217728
+      }
+    },
+    {
+      "id": "cmd.systeminfo",
+      "name": "WindowsSystemInfo",
+      "category": "COMMAND",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage"],
+      "description": "systeminfo output.",
+      "cider": { "inCider": true, "artifact": "WindowsSystemInfo", "parity": "exact" },
+      "oss": ["Velociraptor Windows.System.Info"],
+      "command": {
+        "exe": "systeminfo.exe",
+        "args": [],
+        "timeoutSec": 300,
+        "artifactName": "WindowsSystemInfo",
+        "output": "Volatile/COMMAND"
+      }
+    },
+    {
+      "id": "cmd.arp-cache",
+      "name": "ARPCacheTable",
+      "category": "COMMAND",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage"],
+      "description": "ARP cache table (arp -a).",
+      "cider": { "inCider": true, "artifact": "ARPCacheTable", "parity": "exact" },
+      "oss": ["Velociraptor Windows.Network.ArpCache"],
+      "command": {
+        "exe": "arp.exe",
+        "args": ["-a"],
+        "timeoutSec": 60,
+        "artifactName": "ARPCacheTable",
+        "output": "Volatile/COMMAND"
+      }
+    },
+    {
+      "id": "cmd.doskey",
+      "name": "DoskeyHistory",
+      "category": "COMMAND",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "triage", "execution"],
+      "description": "cmd.exe interactive command history (doskey /history).",
+      "cider": { "inCider": true, "artifact": "DoskeyHistory", "parity": "exact" },
+      "oss": ["plain copy"],
+      "command": {
+        "exe": "cmd.exe",
+        "args": ["/c", "doskey /history"],
+        "timeoutSec": 30,
+        "artifactName": "DoskeyHistory",
+        "output": "Volatile/COMMAND"
+      }
+    },
+    {
+      "id": "cmd.nbtstat",
+      "name": "NetBIOSInformation",
+      "category": "COMMAND",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "triage"],
+      "description": "Local NetBIOS names (nbtstat -n).",
+      "cider": { "inCider": true, "artifact": "NetBIOSInformation", "parity": "exact" },
+      "oss": ["Velociraptor Windows.Network.Netbios"],
+      "command": {
+        "exe": "nbtstat.exe",
+        "args": ["-n"],
+        "timeoutSec": 60,
+        "artifactName": "NetBIOSInformation",
+        "output": "Volatile/COMMAND"
+      }
+    },
+    {
+      "id": "cmd.net-session",
+      "name": "NetworkConnectedSession",
+      "category": "COMMAND",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "triage", "lateral"],
+      "description": "Inbound SMB sessions (net session).",
+      "cider": { "inCider": true, "artifact": "NetworkConnectedSession", "parity": "exact" },
+      "oss": ["Velociraptor Windows.Network.SmbSessions"],
+      "command": {
+        "exe": "net.exe",
+        "args": ["session"],
+        "timeoutSec": 60,
+        "artifactName": "NetworkConnectedSession",
+        "output": "Volatile/COMMAND"
+      }
+    },
+    {
+      "id": "cmd.netstat-ano",
+      "name": "NetworkConnectionStatus",
+      "category": "COMMAND",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage"],
+      "description": "All sockets with owning process ids (netstat -ano).",
+      "cider": { "inCider": true, "artifact": "NetworkConnectionStatus", "parity": "exact" },
+      "oss": ["Velociraptor Windows.Network.Netstat"],
+      "command": {
+        "exe": "netstat.exe",
+        "args": ["-ano"],
+        "timeoutSec": 120,
+        "artifactName": "NetworkConnectionStatus",
+        "output": "Volatile/COMMAND"
+      }
+    },
+    {
+      "id": "cmd.netstat-route",
+      "name": "RoutingTable",
+      "category": "COMMAND",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "triage"],
+      "description": "IPv4/IPv6 routing table (netstat -r).",
+      "cider": { "inCider": true, "artifact": "RoutingTable", "parity": "exact" },
+      "oss": ["Velociraptor Windows.Network.Route"],
+      "command": {
+        "exe": "netstat.exe",
+        "args": ["-r"],
+        "timeoutSec": 60,
+        "artifactName": "RoutingTable",
+        "output": "Volatile/COMMAND"
+      }
+    },
+    {
+      "id": "cmd.sc-query",
+      "name": "WindowsServiceProcessList",
+      "category": "COMMAND",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "persistence"],
+      "description": "Service list (sc query). The raw enumeration is locale dependent, which is why AUTORUNS also keeps a Services (SC) copy.",
+      "cider": { "inCider": true, "artifact": "WindowsServiceProcessList", "parity": "exact" },
+      "oss": ["Velociraptor Windows.System.Services"],
+      "command": {
+        "exe": "sc.exe",
+        "args": ["query"],
+        "timeoutSec": 120,
+        "artifactName": "WindowsServiceProcessList",
+        "output": "Volatile/COMMAND"
+      }
+    },
+    {
+      "id": "cmd.tasklist",
+      "name": "WindowsProcessList",
+      "category": "PROCESS",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage"],
+      "description": "Verbose task list with user, session and CPU time (tasklist -V).",
+      "cider": { "inCider": true, "artifact": "WindowsProcessList", "parity": "exact" },
+      "oss": ["Velociraptor Windows.System.Pslist"],
+      "command": {
+        "exe": "tasklist.exe",
+        "args": ["-V"],
+        "timeoutSec": 120,
+        "artifactName": "WindowsProcessList",
+        "output": "Volatile/PROCESS"
+      }
+    },
+    {
+      "id": "cmd.tasklist-modules",
+      "name": "WindowsProcessMemory",
+      "category": "PROCESS",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "triage"],
+      "description": "Per-process loaded module list (tasklist -m).",
+      "cider": { "inCider": true, "artifact": "WindowsProcessMemory", "parity": "renamed" },
+      "oss": ["listdlls (Sysinternals, free)", "Velociraptor Windows.System.Pslist"],
+      "command": {
+        "exe": "tasklist.exe",
+        "args": ["-m"],
+        "timeoutSec": 300,
+        "artifactName": "WindowsProcessMemory",
+        "output": "Volatile/PROCESS"
+      }
+    },
+    {
+      "id": "cmd.tasklist-services",
+      "name": "WindowsProcessServices",
+      "category": "PROCESS",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "triage"],
+      "description": "Services hosted in each process (tasklist -svc).",
+      "cider": { "inCider": true, "artifact": "WindowsProcessServices", "parity": "renamed" },
+      "oss": ["Velociraptor Windows.System.Services"],
+      "command": {
+        "exe": "tasklist.exe",
+        "args": ["-svc"],
+        "timeoutSec": 120,
+        "artifactName": "WindowsProcessServices",
+        "output": "Volatile/PROCESS"
+      }
+    },
+    {
+      "id": "cmd.ipconfig",
+      "name": "WindowsNetworkInfo",
+      "category": "NETWORK",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage"],
+      "description": "Full adapter configuration (ipconfig /all).",
+      "cider": { "inCider": true, "artifact": "WindowsNetworkInfo", "parity": "exact" },
+      "oss": ["Velociraptor Windows.Network.Configuration"],
+      "command": {
+        "exe": "ipconfig.exe",
+        "args": ["/all"],
+        "timeoutSec": 60,
+        "artifactName": "WindowsNetworkInfo",
+        "output": "Volatile/NETWORK"
+      }
+    },
+    {
+      "id": "cmd.ipconfig-dns",
+      "name": "WindowsDNSInfo",
+      "category": "NETWORK",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "triage", "dns"],
+      "description": "Resolver cache dump (ipconfig /displaydns). Frequently hundreds of KB.",
+      "cider": { "inCider": true, "artifact": "WindowsDNSInfo", "parity": "exact" },
+      "oss": ["Velociraptor Windows.Network.DnsCache"],
+      "command": {
+        "exe": "ipconfig.exe",
+        "args": ["/displaydns"],
+        "timeoutSec": 120,
+        "artifactName": "WindowsDNSInfo",
+        "output": "Volatile/NETWORK"
+      }
+    },
+    {
+      "id": "cmd.getmac",
+      "name": "GetMACAddress",
+      "category": "NETWORK",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "triage"],
+      "description": "MAC address table (getmac).",
+      "cider": { "inCider": true, "artifact": "GetMACAddress", "parity": "exact" },
+      "oss": ["Velociraptor Windows.Network.NetworkAdapters"],
+      "command": {
+        "exe": "getmac.exe",
+        "args": [],
+        "timeoutSec": 30,
+        "artifactName": "GetMACAddress",
+        "output": "Volatile/NETWORK"
+      }
+    },
+    {
+      "id": "tasks.schtasks",
+      "name": "Scheduled task inventory",
+      "category": "TASKS",
+      "collection": "tasks",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "persistence"],
+      "description": "schtasks /query /fo LIST /v parsed into one artifact per task.",
+      "cider": { "inCider": true, "artifact": "TASKS", "parity": "exact" },
+      "oss": ["Velociraptor Windows.System.TaskScheduler"],
+      "tasks": {
+        "exe": "schtasks.exe",
+        "args": ["/query", "/fo", "LIST", "/v"],
+        "timeoutSec": 300,
+        "output": "Volatile/TASKS"
+      }
+    },
+    {
+      "id": "autoruns.services",
+      "name": "Services (SC)",
+      "category": "AUTORUNS",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "persistence"],
+      "description": "A second copy of the service table under AUTORUNS so autoruns triage has a self-contained folder.",
+      "cider": { "inCider": true, "artifact": "Services (SC)", "parity": "exact" },
+      "oss": ["autorunsc.exe (free, non-OSS)", "Velociraptor Windows.System.Services"],
+      "command": {
+        "exe": "sc.exe",
+        "args": ["query"],
+        "timeoutSec": 120,
+        "artifactName": "Services (SC)",
+        "output": "Volatile/AUTORUNS"
+      }
+    },
+    {
+      "id": "autoruns.runkeys",
+      "name": "Windows Registry Runkeys",
+      "category": "AUTORUNS",
+      "collection": "registry",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "persistence"],
+      "description": "Run/RunOnce style autostart values read directly from the live registry.",
+      "cider": { "inCider": true, "artifact": "Windows Registry Runkeys", "parity": "exact" },
+      "oss": ["autorunsc.exe", "RegRipper run keys plugin"],
+      "registry": {
+        "output": "Volatile/AUTORUNS",
+        "fileName": "Windows Registry Runkeys-registry.json",
+        "keys": [
+          { "hive": "HKLM", "path": "software\\microsoft\\windows\\currentversion\\run" },
+          { "hive": "HKLM", "path": "software\\microsoft\\windows\\currentversion\\runonce" },
+          { "hive": "HKLM", "path": "software\\wow6432node\\microsoft\\windows\\currentversion\\run" },
+          { "hive": "HKLM", "path": "software\\wow6432node\\microsoft\\windows\\currentversion\\runonce" },
+          { "hive": "HKCU", "path": "software\\microsoft\\windows\\currentversion\\run" },
+          { "hive": "HKCU", "path": "software\\microsoft\\windows\\currentversion\\runonce" }
+        ],
+        "allUsers": {
+          "output": "Volatile/AUTORUNS",
+          "fileName": "Windows Registry Runkeys (Users)-registry.json"
+        }
+      }
+    },
+    {
+      "id": "firewall.policy",
+      "name": "Windows Firewall rules",
+      "category": "FIREWALL",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "triage", "network"],
+      "description": "Effective firewall rules (netsh advfirewall firewall show rule name=all).",
+      "cider": { "inCider": true, "artifact": "FIREWALL", "parity": "exact" },
+      "oss": ["Get-NetFirewallRule", "Velociraptor Windows.Network.Firewall"],
+      "command": {
+        "exe": "netsh.exe",
+        "args": ["advfirewall", "firewall", "show", "rule", "name=all"],
+        "timeoutSec": 300,
+        "artifactName": "WindowsFirewallPolicySettings",
+        "output": "Volatile/FIREWALL"
+      }
+    },
+    {
+      "id": "firewall.monitor",
+      "name": "Windows Firewall monitor settings",
+      "category": "FIREWALL",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "triage", "network"],
+      "description": "Active firewall policy profile settings (netsh advfirewall monitor show firewall rule name=all).",
+      "cider": { "inCider": true, "artifact": "FIREWALL", "parity": "renamed" },
+      "oss": ["Get-NetFirewallProfile"],
+      "command": {
+        "exe": "netsh.exe",
+        "args": ["advfirewall", "monitor", "show", "firewall", "rule", "name=all"],
+        "timeoutSec": 300,
+        "artifactName": "WindowsFirewallMonitor",
+        "output": "Volatile/FIREWALL"
+      }
+    },
+    {
+      "id": "vss.shadows",
+      "name": "Volume shadow copies",
+      "category": "COMMAND",
+      "collection": "command",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "triage", "anti-forensics"],
+      "description": "Existing shadow copy inventory (vssadmin list shadows). Requires elevation.",
+      "cider": { "inCider": true, "artifact": "VolumeShadowCopies", "parity": "renamed" },
+      "oss": ["vssadmin", "Velociraptor Windows.System.VSS"],
+      "command": {
+        "exe": "vssadmin.exe",
+        "args": ["list", "shadows"],
+        "timeoutSec": 120,
+        "artifactName": "VolumeShadowCopies",
+        "output": "Volatile/COMMAND"
+      }
+    },
+    {
+      "id": "ad.objects",
+      "name": "Active Directory objects",
+      "category": "COMMAND",
+      "collection": "command",
+      "volatile": true,
+      "default": false,
+      "tags": ["cider", "domain"],
+      "description": "Domain object export via csvde. Only meaningful on domain-joined hosts; disabled by default.",
+      "cider": { "inCider": true, "artifact": "ActiveDirectoryObjects", "parity": "renamed" },
+      "oss": ["csvde", "AdFind (free)", "BloodHound (analysis)"],
+      "command": {
+        "exe": "csvde.exe",
+        "args": ["-f", "{{OUTPUT_FILE}}", "-r", "(objectClass=*)"],
+        "timeoutSec": 1800,
+        "artifactName": "ActiveDirectoryObjects",
+        "output": "Volatile/COMMAND"
+      }
+    },
+    {
+      "id": "wmi.inventory",
+      "name": "WMI inventory",
+      "category": "WMI",
+      "collection": "wmi",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage"],
+      "description": "CIM/WMI inventory equivalent to the CIDER WMI artifact set.",
+      "cider": { "inCider": true, "artifact": "WMI", "parity": "exact" },
+      "oss": ["Velociraptor Windows.System.*", "Get-CimInstance"],
+      "wmi": {
+        "output": "Volatile/WMI",
+        "queries": [
+          { "name": "WMIComputerSystem", "wql": "SELECT * FROM Win32_ComputerSystem" },
+          { "name": "WMILogicalDisks", "wql": "SELECT * FROM Win32_LogicalDisk" },
+          { "name": "WMIVolumes", "wql": "SELECT * FROM Win32_Volume" },
+          { "name": "WMIProcessList", "wql": "SELECT * FROM Win32_Process" },
+          { "name": "WMIServices", "wql": "SELECT * FROM Win32_Service" },
+          { "name": "WMIDrivers", "wql": "SELECT * FROM Win32_SystemDriver" },
+          { "name": "WMIUsers", "wql": "SELECT * FROM Win32_UserAccount" },
+          { "name": "WMILoggedOnUsers", "wql": "SELECT * FROM Win32_LoggedOnUser" },
+          { "name": "WMILoggedOnSessions", "wql": "SELECT * FROM Win32_LogonSession" },
+          { "name": "WMIStartupCommands", "wql": "SELECT * FROM Win32_StartupCommand" },
+          { "name": "WMIStartupPrograms", "wql": "SELECT * FROM Win32_StartupCommand" },
+          { "name": "WMIEnvironmentVariables", "wql": "SELECT * FROM Win32_Environment" },
+          { "name": "WMIScheduledTasks", "wql": "SELECT * FROM Win32_ScheduledJob" },
+          { "name": "WMINetworkAdapters", "wql": "SELECT * FROM Win32_NetworkAdapterConfiguration" }
+        ]
+      }
+    },
+    {
+      "id": "software.inventory",
+      "name": "Installed software",
+      "category": "SOFTWARE",
+      "collection": "registry",
+      "volatile": true,
+      "default": true,
+      "tags": ["pomace", "triage"],
+      "description": "Installed programs read from the Uninstall keys (64-bit, 32-bit and per-user). This replaces the Win32_Product query, which forces Windows Installer to re-evaluate every installed package.",
+      "cider": { "inCider": false, "artifact": null, "parity": "pomace-only" },
+      "oss": ["RegRipper", "plaso"],
+      "registry": {
+        "output": "Volatile/SOFTWARE",
+        "fileName": "InstalledSoftware-registry.json",
+        "keys": [
+          { "hive": "HKLM", "path": "software\\microsoft\\windows\\currentversion\\uninstall", "enumerateSubKeys": true },
+          { "hive": "HKLM", "path": "software\\wow6432node\\microsoft\\windows\\currentversion\\uninstall", "enumerateSubKeys": true },
+          { "hive": "HKCU", "path": "software\\microsoft\\windows\\currentversion\\uninstall", "enumerateSubKeys": true }
+        ]
+      }
+    },
+    {
+      "id": "process.module-inventory",
+      "name": "Per-process module inventory",
+      "category": "COMMAND",
+      "collection": "process",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "injection"],
+      "description": "Loaded module list per process, written as WinProcWithModules_<name>_<pid>.command to match CIDER's PROC_DLL_LIST output.",
+      "cider": { "inCider": true, "artifact": "WinProcWithModules_*", "parity": "exact" },
+      "oss": ["listdlls (Sysinternals, free)", "System Informer (free, non-OSS)"],
+      "process": {
+        "output": "Volatile/COMMAND",
+        "fileNamePrefix": "WinProcWithModules_"
+      }
+    },
+    {
+      "id": "tool.hollows-hunter",
+      "name": "HollowsHunter memory scan",
+      "category": "HollowsHunter",
+      "collection": "tool",
+      "volatile": true,
+      "default": true,
+      "tags": ["cider", "essentials", "triage", "injection", "memory"],
+      "description": "PE-sieve/HollowsHunter scan of every live process for replaced or implanted modules, hooks and shellcode.",
+      "cider": { "inCider": true, "artifact": "HollowsHunter", "parity": "exact" },
+      "oss": ["HollowsHunter (BSD-2-Clause)", "PE-sieve (MIT)"],
+      "tool": {
+        "executable": "hollows_hunter64.exe",
+        "args": ["/json", "/shellcode", "/quiet"],
+        "outputDir": "Volatile/HollowsHunter",
+        "timeoutSec": 1800,
+        "download": "https://github.com/hasherezade/hollows_hunter/releases",
+        "license": "BSD-2-Clause"
+      }
+    },
+    {
+      "id": "tool.autoruns",
+      "name": "Sysinternals autoruns export",
+      "category": "AUTORUNS",
+      "collection": "tool",
+      "volatile": true,
+      "default": false,
+      "tags": ["cider", "triage", "persistence"],
+      "description": "autorunsc.exe CSV export of autostart locations. Sysinternals binaries are free but not open source and must not be redistributed; POMACE therefore never bundles them.",
+      "cider": { "inCider": true, "artifact": "AUTORUNS", "parity": "exact" },
+      "oss": ["autorunsc.exe (free, non-OSS)", "Velociraptor artifact set"],
+      "tool": {
+        "executable": "autorunsc64.exe",
+        "args": ["-accepteula", "-a", "*", "-c", "-h", "-s", "-nobanner"],
+        "outputDir": "Volatile/AUTORUNS",
+        "timeoutSec": 900,
+        "download": "https://learn.microsoft.com/sysinternals/downloads/autoruns",
+        "license": "Proprietary freeware"
+      }
+    }
+  ]
+}

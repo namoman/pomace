@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# POMACE
+# ---------------------------------------------------------------------------
+
+# Reference material is not part of the source tree.
+/ex/
+/.probe/
+/docs/*.docx
+
+# The whole docs/ tree stays private: case analysis, teaching material, browser
+# history extracts, MFT grep hits and internal reports. Project documentation lives
+# in manual/ instead.
+/docs/
+
+# Acquired sessions and archives must never be committed.
+USER_*/
+*.zip
+*.7z
+*.7z.*
+*.sha256
+
+# Third-party tool binaries are never redistributed, except bundled 7-Zip (LGPL).
+/bin/*.exe
+/bin/*.dll
+!/bin/7z.exe
+!/bin/7z.dll
+/bin/*/*.exe
+/bin/*/*.dll
+/tools/bin/
+
+# Test and run scratch space
+/.tmp/
+/pomace-test-*/
+/dist/
+TestsResults/
+*.trx
+
+# Editor / OS noise
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,4 @@
+{
+  "description": "Highest-value artifacts for a first triage pass: execution traces, persistence, network state and user activity.",
+  "select": { "tagsAny": ["essentials"] }
+}

@@ -1,0 +1,85 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-catalog:
+    name: syntax + catalog
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse every PowerShell file
+        shell: powershell
+        run: .\tools\Test-PomaceScriptSyntax.ps1
+
+      - name: Validate artifact catalog and profiles
+        shell: powershell
+        run: .\src\pomace.ps1 -Action validate
+
+  unit:
+    name: unit tests (${{ matrix.host }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: windows-powershell-5.1
+            shell: powershell
+          - host: powershell-7
+            shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run unit tests
+        shell: ${{ matrix.shell }}
+        run: .\tests\Run-Tests.ps1 -SkipIntegration
+
+  integration:
+    name: integration tests (live collection)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Integration tests run an unprivileged collection against the runner itself:
+      # a command artifact and a file artifact, then verify the manifest end to end.
+      - name: Run full suite
+        shell: powershell
+        run: .\tests\Run-Tests.ps1
+
+      - name: Upload failure artefacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: |
+            **/*.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  release-dry-run:
+    name: release build dry run
+    runs-on: windows-latest
+    needs: [syntax-and-catalog, unit]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the archive without running tests again
+        shell: powershell
+        run: |
+          $v = (Import-PowerShellDataFile -LiteralPath .\src\Pomace\Pomace.psd1).ModuleVersion
+          .\tools\New-PomaceRelease.ps1 -Version $v -SkipTests
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: pomace-release
+          path: dist/*
+          retention-days: 14

@@ -1,0 +1,4 @@
+{
+  "description": "Every artifact marked default:true in the catalog. This is the CIDER-parity acquisition set.",
+  "select": { "default": true }
+}
