@@ -15,7 +15,7 @@ jobs:
     name: Syntax and catalog
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Parse every PowerShell file
         shell: powershell
         run: .\tools\Test-PomaceScriptSyntax.ps1
@@ -27,7 +27,7 @@ jobs:
     name: Unit tests (Windows PowerShell 5.1)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run unit tests
         shell: powershell
         run: .\tests\Run-Tests.ps1 -SkipIntegration
@@ -36,7 +36,7 @@ jobs:
     name: Unit tests (PowerShell 7)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run unit tests
         shell: pwsh
         run: .\tests\Run-Tests.ps1 -SkipIntegration
@@ -45,7 +45,7 @@ jobs:
     name: Integration tests
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run the full suite
         shell: powershell
         run: .\tests\Run-Tests.ps1
@@ -58,14 +58,14 @@ jobs:
       - unit-windows-powershell
       - unit-powershell-7
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the archive
         shell: powershell
         run: |
           $version = (Import-PowerShellDataFile -LiteralPath .\src\Pomace\Pomace.psd1).ModuleVersion
           .\tools\New-PomaceRelease.ps1 -Version $version -SkipTests
       - name: Upload the archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pomace-release
           path: dist/*
